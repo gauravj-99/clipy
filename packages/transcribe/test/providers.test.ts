@@ -2051,6 +2051,32 @@ describe("a failed hosted piece", () => {
     });
     await expect(result).rejects.toMatchObject({ name: "AbortError" });
   });
+  it("rejects when cancelled during a successful final piece", async () => {
+  const ac = new AbortController();
+
+  let calls = 0;
+
+  const input = {
+    ...(await threePieces()),
+    signal: ac.signal,
+  };
+
+  const result = runInPieces(input, LIMITS, async () => {
+    calls++;
+
+    if (calls === 3) {
+      ac.abort();
+    }
+
+    return piece(calls);
+  });
+
+  await expect(result).rejects.toMatchObject({
+    name: "AbortError",
+  });
+
+  expect(calls).toBe(3);
+});
 });
 
 describe("upload progress", () => {
