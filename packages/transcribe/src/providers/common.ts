@@ -187,6 +187,7 @@ export async function runInPieces(
         async () => silencesInPiece(await input.silences(), p),
         async () => (input.noSpeech ? silencesInPiece(await input.noSpeech(), p) : undefined),
       );
+      throwIfAborted(input.signal);
       if (out.language !== undefined) {
         languageCounts.set(out.language, (languageCounts.get(out.language) ?? 0) + 1);
       }
